@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import app from '../app.js';
+import app from './app.js';
 import { pool } from './db/pool.js';
 
 await pool.query('SELECT 1');
