@@ -428,4 +428,3 @@ Set the GitHub OAuth app callback URL to `https://<api-domain>/api/auth/github/c
 
 ## License
 
-Choose a license before publishing, for example MIT. Add a `LICENSE` file at the repository root and update this section.
