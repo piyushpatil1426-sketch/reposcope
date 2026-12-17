@@ -1,0 +1,136 @@
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.search-page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.search-header h1 {
+  margin: 0 0 0.25rem;
+  font-size: 2rem;
+}
+
+.search-header p {
+  margin: 0 0 1.5rem;
+  color: #555;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.search-box input {
+  flex: 1;
+  min-block-size: 44px;
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background: #fff;
+  color: #1f2328;
+}
+
+.search-box input:focus-visible,
+.result-title a:focus-visible {
+  outline: 2px solid #0969da;
+  outline-offset: 2px;
+}
+
+.search-status {
+  font-size: 0.875rem;
+  color: #59636e;
+}
+
+.cache-badge {
+  font-size: 0.75rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  background: #e6f4ea;
+  color: #137333;
+  font-weight: 600;
+}
+
+.search-error {
+  padding: 0.875rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: 8px;
+  background: #fce8e6;
+  color: #c5221f;
+  border: 1px solid #f5c2c0;
+}
+
+.search-empty {
+  color: #59636e;
+  margin-top: 1rem;
+}
+
+.search-results {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.result-card {
+  padding: 1rem 1.25rem;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.result-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.result-title a {
+  font-weight: 600;
+  font-size: 1.05rem;
+  color: #0969da;
+  text-decoration: none;
+}
+
+.result-title a:hover {
+  text-decoration: underline;
+}
+
+.lang-tag {
+  font-size: 0.75rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: #f0f0f0;
+  color: #333;
+}
+
+.result-desc {
+  margin: 0 0 0.5rem;
+  color: #444;
+  font-size: 0.925rem;
+}
+
+.result-meta {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.85rem;
+  color: #59636e;
+}
