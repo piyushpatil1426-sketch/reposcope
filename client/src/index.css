@@ -10,3 +10,12 @@ body {
 .container { max-width: 760px; margin: 0 auto; padding: 24px; }
 .title { margin: 0 0 16px; font-size: 28px; }
 .muted { color: #656d76; }
+
+.search-row { display: flex; gap: 8px; margin: 16px 0; }
+.search-input { flex: 1; padding: 10px; font-size: 1rem; }
+.results { list-style: none; padding: 0; display: grid; gap: 10px; }
+.card { display: flex; gap: 12px; padding: 12px; border: 1px solid #8884; border-radius: 8px; }
+.card img { border-radius: 50%; }
+.card p { margin: 4px 0; }
+.error { color: #c0392b; }
+
