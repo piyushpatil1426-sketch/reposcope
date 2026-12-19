@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { getOctokit } from '../services/github.js';
 import { cache } from '../services/cache.js';
+import { mapRepo } from '../utils/mapRepo.js';
 
 const router = Router();
 const SORTS = ['stars', 'forks', 'updated', 'best'];
@@ -29,16 +30,7 @@ router.get('/', async (req, res) => {
 
   const result = {
     total: data.total_count,
-    items: data.items.map((r) => ({
-      id: r.id,
-      fullName: r.full_name,
-      description: r.description,
-      stars: r.stargazers_count,
-      forks: r.forks_count,
-      language: r.language,
-      updatedAt: r.updated_at,
-      avatar: r.owner?.avatar_url,
-    })),
+    items: data.items.map(mapRepo),
     rateLimitRemaining: headers['x-ratelimit-remaining'],
   };
 
