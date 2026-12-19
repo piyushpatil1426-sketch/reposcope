@@ -20,7 +20,7 @@ after(() => {
 
 test('GET /api/health returns ok', async () => {
   const res = await fetch(`${base}/api/health`);
-  assert.equal(res.status, 201);
+  assert.equal(res.status, 200);
   assert.deepEqual(await res.json(), { ok: true });
 });
 
