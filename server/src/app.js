@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import searchRouter from './routes/search.js';
+import repoRouter from './routes/repo.js';
 import { apiLimiter } from './middleware/rateLimiter.js';
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
 
@@ -19,6 +20,7 @@ app.get('/api/health', (req, res) => res.json({ ok: true }));
 
 app.use('/api', apiLimiter);
 app.use('/api/search', searchRouter);
+app.use('/api/repo', repoRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
