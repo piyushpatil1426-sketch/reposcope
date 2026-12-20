@@ -18,4 +18,7 @@ body {
 .card img { border-radius: 50%; }
 .card p { margin: 4px 0; }
 .error { color: #c0392b; }
+.stats { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 12px 0; }
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+
 
