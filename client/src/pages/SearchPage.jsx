@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useDebouncedSearch } from '../hooks/useDebouncedSearch';
 
 export default function SearchPage() {
@@ -37,7 +38,7 @@ export default function SearchPage() {
               <li key={repo.id} className="card">
                 <img src={repo.avatar} alt="" width="40" height="40" />
                 <div>
-                  <strong>{repo.fullName}</strong>
+                  <Link to={`/repo/${repo.fullName}`}><strong>{repo.fullName}</strong></Link>
                   <p>{repo.description || 'No description'}</p>
                   <small className="muted">
                     ★ {repo.stars.toLocaleString()} · {repo.forks.toLocaleString()} forks

@@ -34,8 +34,8 @@ test('GET /api/search rejects a query over 256 characters', async () => {
   assert.equal(res.status, 400);
 });
 
-test('GET /api/repo rejects invalid repository names', async () => {
-  const res = await fetch(`${base}/api/repo/.bad/repo`);
+test('GET /api/repo rejects an invalid name', async () => {
+  const res = await fetch(`${base}/api/repo/a%20b/c`);
   assert.equal(res.status, 400);
 });
 
