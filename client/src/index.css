@@ -20,5 +20,10 @@ body {
 .error { color: #c0392b; }
 .stats { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 12px 0; }
 .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.badge { margin-left: 8px; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; background: #e6f4ea; color: #137333; }
+.pagination { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 16px; }
+.pagination button { padding: 6px 12px; cursor: pointer; }
+.pagination button:disabled { opacity: 0.5; cursor: not-allowed; }
+
 
 

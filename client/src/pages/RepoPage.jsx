@@ -83,17 +83,21 @@ export default function RepoPage() {
 
         <section>
           <h2>Issues</h2>
-          <ResponsiveContainer width="100%" height={260}>
-            <BarChart data={issueData}>
-              <XAxis dataKey="name" />
-              <YAxis />
-              <Tooltip />
-              <Bar dataKey="count">
-                <Cell fill="#ef4444" />
-                <Cell fill="#10b981" />
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
+          {repo.issues.open === 0 && repo.issues.closed === 0 ? (
+            <p className="muted">No issues found.</p>
+          ) : (
+            <ResponsiveContainer width="100%" height={260}>
+              <BarChart data={issueData}>
+                <XAxis dataKey="name" />
+                <YAxis />
+                <Tooltip />
+                <Bar dataKey="count">
+                  <Cell fill="#ef4444" />
+                  <Cell fill="#10b981" />
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          )}
         </section>
       </div>
 

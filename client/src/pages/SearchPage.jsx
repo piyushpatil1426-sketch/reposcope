@@ -5,7 +5,9 @@ import { useDebouncedSearch } from '../hooks/useDebouncedSearch';
 export default function SearchPage() {
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState('stars');
-  const { data, loading, error } = useDebouncedSearch(query, sort);
+  const [page, setPage] = useState(1);
+  const { data, loading, error } = useDebouncedSearch(query, sort, page);
+  const totalPages = data ? Math.min(Math.ceil(data.total / 20), 50) : 0;
 
   return (
     <div className="container">
@@ -15,11 +17,20 @@ export default function SearchPage() {
         <input
           className="search-input"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setPage(1);
+          }}
           placeholder="Try: react language:javascript stars:>1000"
           autoFocus
         />
-        <select value={sort} onChange={(e) => setSort(e.target.value)}>
+        <select
+          value={sort}
+          onChange={(e) => {
+            setSort(e.target.value);
+            setPage(1);
+          }}
+        >
           <option value="stars">Stars</option>
           <option value="forks">Forks</option>
           <option value="updated">Recently updated</option>
@@ -32,7 +43,10 @@ export default function SearchPage() {
 
       {data && data.items.length > 0 && (
         <>
-          <p className="muted">{data.total.toLocaleString()} repositories found</p>
+          <p className="muted">
+            {data.total.toLocaleString()} repositories found
+            {data.cached && <span className="badge">Cached</span>}
+          </p>
           <ul className="results">
             {data.items.map((repo) => (
               <li key={repo.id} className="card">
@@ -48,6 +62,27 @@ export default function SearchPage() {
               </li>
             ))}
           </ul>
+          {totalPages > 1 && (
+            <nav className="pagination" aria-label="Search results pagination">
+              <button
+                type="button"
+                disabled={page <= 1 || loading}
+                onClick={() => setPage((p) => Math.max(p - 1, 1))}
+              >
+                Previous
+              </button>
+              <span className="muted">
+                Page {page} of {totalPages}
+              </span>
+              <button
+                type="button"
+                disabled={page >= totalPages || loading}
+                onClick={() => setPage((p) => Math.min(p + 1, totalPages))}
+              >
+                Next
+              </button>
+            </nav>
+          )}
         </>
       )}
     </div>

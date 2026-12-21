@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { api } from '../api/client';
 
-export function useDebouncedSearch(query, sort) {
+export function useDebouncedSearch(query, sort, page = 1) {
   const [state, setState] = useState({ data: null, loading: false, error: null });
   const q = query.trim();
 
@@ -14,7 +14,7 @@ export function useDebouncedSearch(query, sort) {
       setState((s) => ({ ...s, loading: true, error: null }));
       try {
         const res = await api.get('/api/search', {
-          params: { q, sort },
+          params: { q, sort, page },
           signal: controller.signal,
         });
         setState({ data: res.data, loading: false, error: null });
@@ -29,7 +29,7 @@ export function useDebouncedSearch(query, sort) {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [q, sort]);
+  }, [q, sort, page]);
 
   // An empty search box shows nothing, whatever the last result was
   if (!q) return { data: null, loading: false, error: null };
