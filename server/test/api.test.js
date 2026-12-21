@@ -2,6 +2,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import app from '../src/app.js';
 import { mapRepo } from '../src/utils/mapRepo.js';
+import { handleGitHubError } from '../src/utils/handleGitHubError.js';
 
 let server;
 let base;
@@ -57,4 +58,36 @@ test('mapRepo converts a GitHub repo to our shape', () => {
 
 test('mapRepo handles a missing owner', () => {
   assert.equal(mapRepo({ id: 2, full_name: 'a/b' }).avatar, undefined);
+});
+
+test('handleGitHubError maps known GitHub statuses and ignores others', () => {
+  const makeRes = () => {
+    const out = {};
+    const res = {
+      status(code) {
+        out.status = code;
+        return res;
+      },
+      json(body) {
+        out.body = body;
+      },
+    };
+    return { res, out };
+  };
+
+  for (const [input, expectedStatus] of [
+    [403, 429],
+    [404, 404],
+    [422, 422],
+    [429, 429],
+  ]) {
+    const { res, out } = makeRes();
+    assert.equal(handleGitHubError({ status: input }, res), true);
+    assert.equal(out.status, expectedStatus);
+    assert.ok(out.body.error);
+  }
+
+  const { res, out } = makeRes();
+  assert.equal(handleGitHubError({ status: 500 }, res), false);
+  assert.equal(out.status, undefined);
 });

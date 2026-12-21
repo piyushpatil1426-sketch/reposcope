@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { getOctokit } from '../services/github.js';
 import { cache } from '../services/cache.js';
+import { handleGitHubError } from '../utils/handleGitHubError.js';
 
 const router = Router();
 const NAME = /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}$/;
@@ -59,10 +60,7 @@ router.get('/:owner/:name', async (req, res) => {
     cache.set(key, result);
     res.json({ ...result, cached: false });
   } catch (err) {
-    if (err.status === 404) return res.status(404).json({ error: 'Repository not found' });
-    if (err.status === 403 || err.status === 429) {
-      return res.status(429).json({ error: 'GitHub rate limit reached, try again soon' });
-    }
+    if (handleGitHubError(err, res)) return;
     throw err;
   }
 });
