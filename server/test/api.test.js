@@ -40,6 +40,22 @@ test('GET /api/repo rejects an invalid name', async () => {
   assert.equal(res.status, 400);
 });
 
+test('POST /api/analyze/repo rejects missing or invalid owner/name', async () => {
+  const missing = await fetch(`${base}/api/analyze/repo`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({}),
+  });
+  assert.equal(missing.status, 400);
+
+  const invalid = await fetch(`${base}/api/analyze/repo`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ owner: 'bad name', name: 'repo' }),
+  });
+  assert.equal(invalid.status, 400);
+});
+
 test('mapRepo converts a GitHub repo to our shape', () => {
   const result = mapRepo({
     id: 1,
