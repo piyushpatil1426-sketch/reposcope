@@ -6,6 +6,7 @@ import {
   BarChart, Bar, XAxis, YAxis,
 } from 'recharts';
 import { api } from '../api/client';
+import ArchitectureGuide from '../components/ArchitectureGuide';
 
 const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#9ca3af'];
 
@@ -100,6 +101,8 @@ export default function RepoPage() {
           )}
         </section>
       </div>
+
+      <ArchitectureGuide key={key} owner={owner} name={name} />
 
       <h2>Open pull requests</h2>
       {repo.pullRequests.length === 0 ? (

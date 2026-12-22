@@ -24,6 +24,18 @@ body {
 .pagination { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 16px; }
 .pagination button { padding: 6px 12px; cursor: pointer; }
 .pagination button:disabled { opacity: 0.5; cursor: not-allowed; }
+.guide-section { margin: 24px 0; padding: 16px; border: 1px solid #d0d7de; border-radius: 8px; background: #fff; }
+.guide-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.guide-header h2 { margin: 0; }
+.btn-primary { padding: 8px 14px; border: 1px solid #0969da; border-radius: 6px; background: #0969da; color: #fff; font-weight: 600; cursor: pointer; }
+.btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+.tags { list-style: none; padding: 0; margin: 8px 0 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+.tag { padding: 4px 10px; border-radius: 999px; font-size: 0.85rem; background: #eaeef2; color: #1f2328; }
+.mermaid-box { margin: 12px 0; padding: 12px; border: 1px solid #d0d7de; border-radius: 8px; background: #f6f8fa; overflow-x: auto; }
+.mermaid-svg svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+.code-block { margin: 8px 0 0; padding: 12px; border-radius: 6px; background: #f0f3f6; overflow-x: auto; font-size: 0.85rem; }
+.markdown { line-height: 1.6; }
+.markdown pre { padding: 12px; border-radius: 6px; background: #f0f3f6; overflow-x: auto; }
 
 
 
