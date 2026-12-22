@@ -97,13 +97,16 @@ export function truncateReadme(text, maxChars = DEFAULT_MAX_README_CHARS) {
 /**
  * Fetches default branch HEAD SHA, filtered recursive tree, and README from GitHub.
  */
-export async function fetchRepoContext(octokit, owner, name, defaultBranch) {
-  const branchRes = await octokit.rest.repos.getBranch({
-    owner,
-    repo: name,
-    branch: defaultBranch,
-  });
-  const commitSha = branchRes.data.commit.sha;
+export async function fetchRepoContext(octokit, owner, name, defaultBranch, knownSha) {
+  const commitSha =
+    knownSha ||
+    (
+      await octokit.rest.repos.getBranch({
+        owner,
+        repo: name,
+        branch: defaultBranch,
+      })
+    ).data.commit.sha;
 
   const [treeRes, readmeRaw] = await Promise.all([
     octokit.rest.git.getTree({
