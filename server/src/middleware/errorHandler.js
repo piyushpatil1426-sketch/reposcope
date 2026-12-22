@@ -1,13 +1,8 @@
-/**
- * Catch-all handler for unmatched routes.
- */
+
 export function notFoundHandler(req, res) {
   res.status(404).json({ error: 'Not found' });
 }
 
-/**
- * Centralized Express error-handling middleware.
- */
 export function errorHandler(err, req, res, next) {
   if (res.headersSent) {
     return next(err);
