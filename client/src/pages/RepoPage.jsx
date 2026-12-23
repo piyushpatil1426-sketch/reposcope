@@ -112,11 +112,15 @@ export default function RepoPage() {
           {repo.pullRequests.map((pr) => (
             <li key={pr.number} className="card">
               <div>
-                <a href={pr.url} target="_blank" rel="noopener noreferrer">
-                  #{pr.number} {pr.title}
-                </a>
+                <Link to={`/repo/${owner}/${name}/pr/${pr.number}`}>
+                  <strong>#{pr.number} {pr.title}</strong>
+                </Link>
                 <p className="muted">
                   {pr.author}{pr.draft && ' · draft'} · opened {new Date(pr.createdAt).toLocaleDateString()}
+                  {' · '}
+                  <a href={pr.url} target="_blank" rel="noopener noreferrer">
+                    GitHub ↗
+                  </a>
                 </p>
               </div>
             </li>

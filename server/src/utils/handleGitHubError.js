@@ -5,10 +5,6 @@ const STATUS_MAP = {
   429: { status: 429, error: 'GitHub rate limit reached, try again soon' },
 };
 
-/**
- * Maps known GitHub API errors to clean JSON responses.
- * Returns true if the response was sent, false otherwise.
- */
 export function handleGitHubError(err, res) {
   const mapped = STATUS_MAP[err?.status];
   if (!mapped) return false;
