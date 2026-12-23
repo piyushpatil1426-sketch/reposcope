@@ -94,9 +94,7 @@ export function truncateReadme(text, maxChars = DEFAULT_MAX_README_CHARS) {
   return { readme: clean.slice(0, maxChars), readmeTruncated: true };
 }
 
-/**
- * Fetches default branch HEAD SHA, filtered recursive tree, and README from GitHub.
- */
+
 export async function fetchRepoContext(octokit, owner, name, defaultBranch, knownSha) {
   const commitSha =
     knownSha ||
