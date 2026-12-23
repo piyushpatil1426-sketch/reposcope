@@ -159,9 +159,11 @@ export function preparePrDiff(rawDiff, options) {
 }
 
 
-export async function fetchPrDiffContext(octokit, owner, name, prNumber, options) {
-  const [prRes, diffRes] = await Promise.all([
-    octokit.rest.pulls.get({ owner, repo: name, pull_number: prNumber }),
+export async function fetchPrDiffContext(octokit, owner, name, prNumber, options, knownPr) {
+  const [pr, diffRes] = await Promise.all([
+    knownPr
+      ? Promise.resolve(knownPr)
+      : octokit.rest.pulls.get({ owner, repo: name, pull_number: prNumber }).then((r) => r.data),
     octokit.rest.pulls.get({
       owner,
       repo: name,
@@ -170,7 +172,6 @@ export async function fetchPrDiffContext(octokit, owner, name, prNumber, options
     }),
   ]);
 
-  const pr = prRes.data;
   const rawDiff = typeof diffRes.data === 'string' ? diffRes.data : '';
   const prepared = preparePrDiff(rawDiff, options);
 

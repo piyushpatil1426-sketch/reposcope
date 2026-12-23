@@ -56,6 +56,22 @@ test('POST /api/analyze/repo rejects missing or invalid owner/name', async () =>
   assert.equal(invalid.status, 400);
 });
 
+test('POST /api/analyze/pr rejects invalid owner, name, or prNumber', async () => {
+  const badPr = await fetch(`${base}/api/analyze/pr`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ owner: 'octo', name: 'repo', prNumber: 0 }),
+  });
+  assert.equal(badPr.status, 400);
+
+  const nonInt = await fetch(`${base}/api/analyze/pr`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ owner: 'octo', name: 'repo', prNumber: 'abc' }),
+  });
+  assert.equal(nonInt.status, 400);
+});
+
 test('mapRepo converts a GitHub repo to our shape', () => {
   const result = mapRepo({
     id: 1,
