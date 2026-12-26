@@ -72,6 +72,11 @@ test('POST /api/analyze/pr rejects invalid owner, name, or prNumber', async () =
   assert.equal(nonInt.status, 400);
 });
 
+test('GET /api/discover rejects an invalid feed type', async () => {
+  const res = await fetch(`${base}/api/discover?type=unknown`);
+  assert.equal(res.status, 400);
+});
+
 test('mapRepo converts a GitHub repo to our shape', () => {
   const result = mapRepo({
     id: 1,

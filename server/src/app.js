@@ -6,6 +6,7 @@ import cookieParser from 'cookie-parser';
 import searchRouter from './routes/search.js';
 import repoRouter from './routes/repo.js';
 import analyzeRouter from './routes/analyze.js';
+import discoverRouter from './routes/discover.js';
 import { apiLimiter } from './middleware/rateLimiter.js';
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
 
@@ -23,6 +24,7 @@ app.use('/api', apiLimiter);
 app.use('/api/search', searchRouter);
 app.use('/api/repo', repoRouter);
 app.use('/api/analyze', analyzeRouter);
+app.use('/api/discover', discoverRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

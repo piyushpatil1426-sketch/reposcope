@@ -49,10 +49,6 @@ function isNoisyPath(filePath) {
   if (IGNORED_EXTENSIONS.some((ext) => lower.endsWith(ext))) return true;
   return false;
 }
-
-/**
- * Filters noisy paths from a Git tree response and caps size to a token budget.
- */
 export function filterAndCapTree(
   entries,
   { maxFiles = DEFAULT_MAX_FILES, maxChars = DEFAULT_MAX_TREE_CHARS } = {}
@@ -83,9 +79,7 @@ export function filterAndCapTree(
   return { files, truncated };
 }
 
-/**
- * Trims and caps README text to stay within the AI prompt budget.
- */
+
 export function truncateReadme(text, maxChars = DEFAULT_MAX_README_CHARS) {
   const clean = typeof text === 'string' ? text.trim() : '';
   if (clean.length <= maxChars) {
