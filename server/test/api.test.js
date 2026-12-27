@@ -77,6 +77,22 @@ test('GET /api/discover rejects an invalid feed type', async () => {
   assert.equal(res.status, 400);
 });
 
+test('POST /api/solutions/find rejects missing or oversized problem', async () => {
+  const missing = await fetch(`${base}/api/solutions/find`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({}),
+  });
+  assert.equal(missing.status, 400);
+
+  const tooLong = await fetch(`${base}/api/solutions/find`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ problem: 'a'.repeat(501) }),
+  });
+  assert.equal(tooLong.status, 400);
+});
+
 test('mapRepo converts a GitHub repo to our shape', () => {
   const result = mapRepo({
     id: 1,
