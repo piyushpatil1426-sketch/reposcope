@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useDebouncedSearch } from '../hooks/useDebouncedSearch';
 
-export default function SearchPage() {
+export default function SearchPage({ embedded = false }) {
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState('stars');
   const [page, setPage] = useState(1);
@@ -10,8 +10,8 @@ export default function SearchPage() {
   const totalPages = data ? Math.min(Math.ceil(data.total / 20), 50) : 0;
 
   return (
-    <div className="container">
-      <h1 className="title">RepoScope</h1>
+    <div className={embedded ? 'search-embedded' : 'container'}>
+      {!embedded && <h1 className="title">RepoScope</h1>}
 
       <div className="search-row">
         <input
