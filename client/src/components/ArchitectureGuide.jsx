@@ -4,17 +4,40 @@ import ReactMarkdown from 'react-markdown';
 import { api } from '../api/client';
 import MermaidDiagram from './MermaidDiagram';
 
-export default function ArchitectureGuide({ owner, name }) {
+export default function ArchitectureGuide({ owner, name, autoStart = false }) {
   const [guide, setGuide] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(autoStart);
   const [error, setError] = useState(null);
   const controllerRef = useRef(null);
 
   useEffect(() => {
+    if (!autoStart) {
+      return () => {
+        controllerRef.current?.abort();
+      };
+    }
+
+    const controller = new AbortController();
+    controllerRef.current = controller;
+
+    api
+      .post('/api/analyze/repo', { owner, name }, { signal: controller.signal })
+      .then(({ data }) => {
+        if (!controller.signal.aborted) setGuide(data);
+      })
+      .catch((err) => {
+        if (axios.isCancel(err)) return;
+        setError(err.response?.data?.error || 'Could not generate architecture guide');
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+
     return () => {
+      controller.abort();
       controllerRef.current?.abort();
     };
-  }, []);
+  }, [autoStart, owner, name]);
 
   async function handleAnalyze() {
     controllerRef.current?.abort();

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import {
   PieChart, Pie, Cell, Tooltip, ResponsiveContainer,
@@ -21,6 +21,8 @@ function toLanguageData(languages) {
 
 export default function RepoPage() {
   const { owner, name } = useParams();
+  const [searchParams] = useSearchParams();
+  const autoExplain = searchParams.get('explain') === '1';
   const key = `${owner}/${name}`;
   const [result, setResult] = useState({ key: null, data: null, error: null });
 
@@ -102,7 +104,7 @@ export default function RepoPage() {
         </section>
       </div>
 
-      <ArchitectureGuide key={key} owner={owner} name={name} />
+      <ArchitectureGuide key={key} owner={owner} name={name} autoStart={autoExplain} />
 
       <h2>Open pull requests</h2>
       {repo.pullRequests.length === 0 ? (
