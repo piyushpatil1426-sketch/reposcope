@@ -19,6 +19,13 @@ export default function PrAuditPage() {
   const loading = result.key !== `${key}:${retryCount}`;
 
   useEffect(() => {
+    document.title = `PR #${number} · ${owner}/${name} | RepoScope`;
+    return () => {
+      document.title = 'RepoScope';
+    };
+  }, [owner, name, number]);
+
+  useEffect(() => {
     if (!loading) return undefined;
     const started = Date.now();
     const timer = setInterval(() => {

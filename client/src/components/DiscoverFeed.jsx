@@ -9,6 +9,15 @@ const TABS = [
   { id: 'suggested', label: 'Suggested' },
 ];
 
+const CATEGORY_LABELS = {
+  ai: 'AI',
+  devtools: 'DevTools',
+};
+
+function formatCategory(cat) {
+  return CATEGORY_LABELS[cat] || `${cat.charAt(0).toUpperCase()}${cat.slice(1)}`;
+}
+
 export default function DiscoverFeed() {
   const [type, setType] = useState('trending');
   const [category, setCategory] = useState('all');
@@ -57,12 +66,17 @@ export default function DiscoverFeed() {
         >
           <option value="all">All categories</option>
           {categories.map((cat) => (
-            <option key={cat} value={cat}>{cat}</option>
+            <option key={cat} value={cat}>{formatCategory(cat)}</option>
           ))}
         </select>
       </div>
 
-      {loading && <p className="muted">Loading curated repositories...</p>}
+      {loading && (
+        <div className="ai-loading" aria-live="polite">
+          <div className="skeleton skeleton-box" />
+          <div className="skeleton skeleton-box" />
+        </div>
+      )}
       {!loading && result.error && <p className="error" role="alert">{result.error}</p>}
       {!loading && !result.error && items.length === 0 && (
         <p className="muted">No curated repositories found yet.</p>
@@ -76,7 +90,7 @@ export default function DiscoverFeed() {
               <div className="discover-body">
                 <div className="discover-title">
                   <Link to={`/repo/${repo.fullName}`}><strong>{repo.fullName}</strong></Link>
-                  <span className="tag">{repo.category}</span>
+                  <span className="tag">{formatCategory(repo.category)}</span>
                 </div>
                 <p><strong>Objective:</strong> {repo.aiObjective}</p>
                 <p className="muted"><strong>Who it&apos;s for:</strong> {repo.aiWhoItsFor}</p>

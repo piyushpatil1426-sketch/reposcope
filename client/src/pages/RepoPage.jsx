@@ -27,6 +27,13 @@ export default function RepoPage() {
   const [result, setResult] = useState({ key: null, data: null, error: null });
 
   useEffect(() => {
+    document.title = `${key} | RepoScope`;
+    return () => {
+      document.title = 'RepoScope';
+    };
+  }, [key]);
+
+  useEffect(() => {
     const controller = new AbortController();
     api
       .get(`/api/repo/${owner}/${name}`, { signal: controller.signal })
@@ -62,10 +69,19 @@ export default function RepoPage() {
       <div className="stats">
         <span>★ {repo.stars.toLocaleString()} stars</span>
         <span>{repo.forks.toLocaleString()} forks</span>
+        {repo.watchers != null && <span>{repo.watchers.toLocaleString()} watchers</span>}
         {repo.license && <span>{repo.license}</span>}
         <span>Branch: {repo.defaultBranch}</span>
         <span>Last push: {new Date(repo.pushedAt).toLocaleDateString()}</span>
       </div>
+
+      {repo.topics?.length > 0 && (
+        <ul className="tags" aria-label="Repository topics">
+          {repo.topics.slice(0, 10).map((topic) => (
+            <li key={topic} className="tag">{topic}</li>
+          ))}
+        </ul>
+      )}
 
       <div className="charts">
         <section>
