@@ -8,34 +8,39 @@ export default function DiscoverPage() {
 
   return (
     <main className="container">
-      <h1 className="title">RepoScope</h1>
-      <p className="muted">
-        Explore curated repositories, find solutions to problems, or search GitHub directly.
-      </p>
+      <section className="hero-card">
+        <h1 className="title">Explore GitHub with AI clarity</h1>
+        <p className="hero-subtitle muted">
+          Search repositories, translate plain-English problems into ranked repos, and get instant architecture guides and PR security audits.
+        </p>
 
-      <div className="tab-group mode-toggle" role="tablist" aria-label="Search mode">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === 'search'}
-          className={`tab-btn${mode === 'search' ? ' active' : ''}`}
-          onClick={() => setMode('search')}
-        >
-          GitHub Search
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === 'solution'}
-          className={`tab-btn${mode === 'solution' ? ' active' : ''}`}
-          onClick={() => setMode('solution')}
-        >
-          Find a Solution
-        </button>
+        <div className="tab-group mode-toggle" role="tablist" aria-label="Search mode">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'search'}
+            className={`tab-btn${mode === 'search' ? ' active' : ''}`}
+            onClick={() => setMode('search')}
+          >
+            GitHub Search
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'solution'}
+            className={`tab-btn${mode === 'solution' ? ' active' : ''}`}
+            onClick={() => setMode('solution')}
+          >
+            Find a Solution
+          </button>
+        </div>
+
+        {mode === 'search' ? <SearchPage embedded /> : <SolutionFinder />}
+      </section>
+
+      <div className="section-heading">
+        <h2>Curated repositories</h2>
       </div>
-
-      {mode === 'search' ? <SearchPage embedded /> : <SolutionFinder />}
-
       <DiscoverFeed />
     </main>
   );

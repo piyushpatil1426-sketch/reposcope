@@ -46,7 +46,7 @@ export default function RepoPage() {
     return () => controller.abort();
   }, [owner, name, key]);
 
-  const back = <Link to="/">← Back to search</Link>;
+  const back = <Link to="/" className="back-link">← Back to discover</Link>;
 
   if (result.key !== key) return <div className="container">{back}<p className="muted">Loading...</p></div>;
   if (result.error) return <div className="container">{back}<p className="error">{result.error}</p></div>;
@@ -67,12 +67,14 @@ export default function RepoPage() {
       <p>{repo.description || 'No description'}</p>
 
       <div className="stats">
-        <span>★ {repo.stars.toLocaleString()} stars</span>
-        <span>{repo.forks.toLocaleString()} forks</span>
-        {repo.watchers != null && <span>{repo.watchers.toLocaleString()} watchers</span>}
-        {repo.license && <span>{repo.license}</span>}
-        <span>Branch: {repo.defaultBranch}</span>
-        <span>Last push: {new Date(repo.pushedAt).toLocaleDateString()}</span>
+        <span className="stat-pill">★ {repo.stars.toLocaleString()} stars</span>
+        <span className="stat-pill">{repo.forks.toLocaleString()} forks</span>
+        {repo.watchers != null && (
+          <span className="stat-pill">{repo.watchers.toLocaleString()} watchers</span>
+        )}
+        {repo.license && <span className="stat-pill">{repo.license}</span>}
+        <span className="stat-pill">Branch: {repo.defaultBranch}</span>
+        <span className="stat-pill">Last push: {new Date(repo.pushedAt).toLocaleDateString()}</span>
       </div>
 
       {repo.topics?.length > 0 && (
@@ -84,7 +86,7 @@ export default function RepoPage() {
       )}
 
       <div className="charts">
-        <section>
+        <section className="chart-card">
           <h2>Languages</h2>
           {languageData.length === 0 ? (
             <p className="muted">No language data.</p>
@@ -100,7 +102,7 @@ export default function RepoPage() {
           )}
         </section>
 
-        <section>
+        <section className="chart-card">
           <h2>Issues</h2>
           {repo.issues.open === 0 && repo.issues.closed === 0 ? (
             <p className="muted">No issues found.</p>

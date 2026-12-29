@@ -11,7 +11,7 @@ export default function SearchPage({ embedded = false }) {
 
   return (
     <div className={embedded ? 'search-embedded' : 'container'}>
-      {!embedded && <h1 className="title">RepoScope</h1>}
+      {!embedded && <h1 className="title">Search GitHub Repositories</h1>}
 
       <div className="search-row">
         <input
