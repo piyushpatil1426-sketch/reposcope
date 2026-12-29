@@ -18,6 +18,7 @@ export default function MermaidDiagram({ chart }) {
   const reactId = useId();
   const diagramId = `mermaid-${reactId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const [result, setResult] = useState({ chart: null, svg: '', error: null });
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     const source = typeof chart === 'string' ? chart.trim() : '';
@@ -58,9 +59,21 @@ export default function MermaidDiagram({ chart }) {
   }
 
   if (result.error) {
+    const handleCopy = () => {
+      navigator.clipboard?.writeText(source).then(() => {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1800);
+      });
+    };
+
     return (
       <figure className="mermaid-box">
-        <figcaption className="error">Diagram could not be rendered. Showing raw source:</figcaption>
+        <div className="copy-row">
+          <figcaption className="error">Diagram could not be rendered. Showing raw source:</figcaption>
+          <button type="button" className="btn-ghost" onClick={handleCopy}>
+            {copied ? 'Copied' : 'Copy'}
+          </button>
+        </div>
         <pre className="code-block">
           <code>{source}</code>
         </pre>

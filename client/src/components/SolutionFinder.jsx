@@ -7,10 +7,20 @@ export default function SolutionFinder() {
   const [problem, setProblem] = useState('');
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
   const [error, setError] = useState(null);
   const controllerRef = useRef(null);
 
   useEffect(() => () => controllerRef.current?.abort(), []);
+
+  useEffect(() => {
+    if (!loading) return undefined;
+    const started = Date.now();
+    const timer = setInterval(() => {
+      setElapsed(Math.floor((Date.now() - started) / 1000));
+    }, 500);
+    return () => clearInterval(timer);
+  }, [loading]);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -21,6 +31,7 @@ export default function SolutionFinder() {
     const controller = new AbortController();
     controllerRef.current = controller;
 
+    setElapsed(0);
     setLoading(true);
     setError(null);
 
@@ -51,7 +62,7 @@ export default function SolutionFinder() {
           placeholder="e.g., Lightweight React dashboard charts with responsive tooltips"
         />
         <button type="submit" className="btn-primary" disabled={loading || !problem.trim()}>
-          {loading ? 'Finding solutions...' : 'Find a Solution'}
+          {loading ? `Finding solutions (${elapsed}s)...` : 'Find a Solution'}
         </button>
       </form>
 
@@ -59,9 +70,12 @@ export default function SolutionFinder() {
 
       {data && (
         <div className="solution-results">
-          <p className="muted">
-            GitHub query: <code>{data.githubQuery}</code>
+          <p className="meta-row muted">
+            <span>GitHub query: <code>{data.githubQuery}</code></span>
             {data.cached && <span className="badge">Cached</span>}
+            {!data.cached && data.durationMs != null && (
+              <span className="timing-pill">Found in {(data.durationMs / 1000).toFixed(1)}s</span>
+            )}
           </p>
           {data.items.length === 0 ? (
             <p className="muted">No matching repositories found.</p>
@@ -93,3 +107,4 @@ export default function SolutionFinder() {
     </section>
   );
 }
+

@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { pool } from '../db/pool.js';
 import { aiLimiter } from '../middleware/rateLimiter.js';
 import { getOctokit } from '../services/github.js';
+import { cache } from '../services/cache.js';
 import { fetchRepoContext } from '../services/repoTree.js';
 import { fetchPrDiffContext } from '../services/diffPipeline.js';
 import { generateArchitectureGuide, generatePrAudit } from '../services/gemini.js';
@@ -76,6 +77,7 @@ export async function auditPullRequest({
     return rowToAudit(rows[0]);
   }
 
+  const startedAt = Date.now();
   const context = await fetchPrDiffContext(octokit, owner, name, prNumber, undefined, pr);
   const audit = await generateAudit({
     fullName,
@@ -86,6 +88,7 @@ export async function auditPullRequest({
     skippedFiles: context.skippedFiles,
     findings: context.findings,
   });
+  const durationMs = Date.now() - startedAt;
 
   await db.query(
     `INSERT INTO pr_audits
@@ -119,9 +122,33 @@ export async function auditPullRequest({
     summaryMd: audit.summaryMd,
     securityFlags: audit.securityFlags,
     staticFindings: context.findings,
+    durationMs,
     cached: false,
   };
 }
+
+router.get('/repo/:owner/:name', async (req, res) => {
+  const owner = typeof req.params.owner === 'string' ? req.params.owner.trim() : '';
+  const name = typeof req.params.name === 'string' ? req.params.name.trim() : '';
+  if (!NAME.test(owner) || !NAME.test(name)) {
+    return res.status(400).json({ error: 'Valid owner and name are required' });
+  }
+
+  const [rows] = await pool.query(
+    `SELECT repo_full_name, commit_sha, tech_stack, core_modules, entry_points,
+            summary_md, mermaid_diagram
+     FROM architecture_guides
+     WHERE repo_full_name = ?
+     ORDER BY created_at DESC
+     LIMIT 1`,
+    [`${owner}/${name}`]
+  );
+
+  if (rows.length === 0) {
+    return res.status(404).json({ error: 'No cached architecture guide yet' });
+  }
+  res.json(rowToGuide(rows[0]));
+});
 
 router.post('/repo', aiLimiter, async (req, res) => {
   const owner = typeof req.body?.owner === 'string' ? req.body.owner.trim() : '';
@@ -132,22 +159,30 @@ router.post('/repo', aiLimiter, async (req, res) => {
   }
 
   const octokit = getOctokit();
+  const metaKey = `repo-head:${owner}/${name}`.toLowerCase();
 
   let repoData;
   let headSha;
-  try {
-    const repoRes = await octokit.rest.repos.get({ owner, repo: name });
-    repoData = repoRes.data;
+  const cachedMeta = cache.get(metaKey);
+  if (cachedMeta) {
+    repoData = cachedMeta.repoData;
+    headSha = cachedMeta.headSha;
+  } else {
+    try {
+      const repoRes = await octokit.rest.repos.get({ owner, repo: name });
+      repoData = repoRes.data;
 
-    const branchRes = await octokit.rest.repos.getBranch({
-      owner,
-      repo: name,
-      branch: repoData.default_branch,
-    });
-    headSha = branchRes.data.commit.sha;
-  } catch (err) {
-    if (handleGitHubError(err, res)) return;
-    throw err;
+      const branchRes = await octokit.rest.repos.getBranch({
+        owner,
+        repo: name,
+        branch: repoData.default_branch,
+      });
+      headSha = branchRes.data.commit.sha;
+      cache.set(metaKey, { repoData, headSha }, 60);
+    } catch (err) {
+      if (handleGitHubError(err, res)) return;
+      throw err;
+    }
   }
 
   const fullName = repoData.full_name;
@@ -172,12 +207,14 @@ router.post('/repo', aiLimiter, async (req, res) => {
     throw err;
   }
 
+  const startedAt = Date.now();
   const guide = await generateArchitectureGuide({
     fullName,
     description: repoData.description,
     language: repoData.language,
     ...context,
   });
+  const durationMs = Date.now() - startedAt;
 
   const mermaidCheck = validateMermaid(guide.mermaidDiagram);
   const safeMermaid = mermaidCheck.valid ? mermaidCheck.diagram : '';
@@ -213,6 +250,7 @@ router.post('/repo', aiLimiter, async (req, res) => {
     summaryMd: guide.summaryMd,
     mermaidDiagram: safeMermaid,
     mermaidWarning: mermaidCheck.valid ? undefined : mermaidCheck.reason,
+    durationMs,
     cached: false,
   });
 });

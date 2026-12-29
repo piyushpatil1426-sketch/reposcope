@@ -43,6 +43,7 @@ export async function findSolutions({
     };
   }
 
+  const startedAt = Date.now();
   const githubQuery = await translate(problem);
   const { data } = await octokit.rest.search.repos({
     q: githubQuery,
@@ -53,6 +54,7 @@ export async function findSolutions({
 
   const candidates = (data.items || []).map(mapRepo);
   const items = candidates.length > 0 ? await rank(problem, candidates) : [];
+  const durationMs = Date.now() - startedAt;
 
   await db.query(
     `INSERT INTO solution_searches (query_hash, problem_text, github_query, results_json)
@@ -61,7 +63,7 @@ export async function findSolutions({
     [queryHash, problem, githubQuery, JSON.stringify(items)]
   );
 
-  return { problem, githubQuery, items, cached: false };
+  return { problem, githubQuery, items, durationMs, cached: false };
 }
 
 router.post('/find', aiLimiter, async (req, res) => {

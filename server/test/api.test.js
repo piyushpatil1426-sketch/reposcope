@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import app from '../src/app.js';
 import { mapRepo } from '../src/utils/mapRepo.js';
 import { handleGitHubError } from '../src/utils/handleGitHubError.js';
+import { normalizeSearchQuery } from '../src/routes/search.js';
 
 let server;
 let base;
@@ -143,4 +144,20 @@ test('handleGitHubError maps known GitHub statuses and ignores others', () => {
   const { res, out } = makeRes();
   assert.equal(handleGitHubError({ status: 500 }, res), false);
   assert.equal(out.status, undefined);
+});
+
+test('normalizeSearchQuery converts GitHub repo URLs to repo: qualifiers', () => {
+  assert.equal(
+    normalizeSearchQuery('https://github.com/sunbeam-cms-internship/course_management_system'),
+    'repo:sunbeam-cms-internship/course_management_system'
+  );
+  assert.equal(
+    normalizeSearchQuery('https://github.com/vitejs/vite.git'),
+    'repo:vitejs/vite'
+  );
+  assert.equal(
+    normalizeSearchQuery('https://github.com/facebook/react/issues'),
+    'repo:facebook/react'
+  );
+  assert.equal(normalizeSearchQuery('react language:js'), 'react language:js');
 });

@@ -1,6 +1,8 @@
 import { GoogleGenAI } from '@google/genai';
 
-const DEFAULT_MODEL = 'gemini-4-hydrogen';
+const FAST_MODEL = 'gemini-3.1-flash-lite';
+const AUDIT_MODEL = 'gemini-3.5-flash-lite';
+const REQUEST_TIMEOUT_MS = 45000;
 
 const ARCH_GUIDE_SCHEMA = {
   type: 'object',
@@ -101,34 +103,91 @@ function getClient() {
   return new GoogleGenAI({ apiKey });
 }
 
-async function runStructuredPrompt({ systemInstruction, input, schema }) {
-  const ai = getClient();
-  const interaction = await ai.interactions.create({
-    model: process.env.GEMINI_MODEL || DEFAULT_MODEL,
-    system_instruction: systemInstruction,
-    input,
-    store: false,
-    response_format: {
-      type: 'text',
-      mime_type: 'application/json',
-      schema,
-    },
-  });
+function extractApiError(err) {
+  if (typeof err?.body === 'string') {
+    try {
+      const parsed = JSON.parse(err.body);
+      const item = Array.isArray(parsed) ? parsed[0] : parsed;
+      if (item?.error?.message) return item.error.message;
+    } catch {
+      // fall back to SDK error message
+    }
+  }
+  return err?.message || 'AI request failed';
+}
 
-  const text = interaction.output_text;
-  if (!text) {
+/**
+ * Extracts and parses a JSON object even if the model wraps it in prose or code fences.
+ */
+export function parseJsonResponse(text) {
+  if (typeof text !== 'string' || !text.trim()) {
     const err = new Error('AI returned an empty response');
     err.status = 502;
     throw err;
   }
 
+  const trimmed = text.trim();
   try {
-    return JSON.parse(text);
+    return JSON.parse(trimmed);
   } catch {
-    const err = new Error('AI returned invalid JSON');
-    err.status = 502;
-    throw err;
+    // Try extracting fenced JSON or the outermost JSON object.
   }
+
+  const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  if (fenced) {
+    try {
+      return JSON.parse(fenced[1].trim());
+    } catch {
+      // fall through to brace slice
+    }
+  }
+
+  const start = trimmed.indexOf('{');
+  const end = trimmed.lastIndexOf('}');
+  if (start !== -1 && end > start) {
+    try {
+      return JSON.parse(trimmed.slice(start, end + 1));
+    } catch {
+      // fall through to error
+    }
+  }
+
+  const err = new Error('AI returned invalid JSON');
+  err.status = 502;
+  throw err;
+}
+
+async function runStructuredPrompt({ systemInstruction, input, schema, model }) {
+  const ai = getClient();
+  const resolvedModel = process.env.GEMINI_MODEL || model || FAST_MODEL;
+  let interaction;
+  try {
+    interaction = await ai.interactions.create(
+      {
+        model: resolvedModel,
+        system_instruction: systemInstruction,
+        input,
+        store: false,
+        response_format: {
+          type: 'text',
+          mime_type: 'application/json',
+          schema,
+        },
+      },
+      { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) }
+    );
+  } catch (err) {
+    if (err?.name === 'TimeoutError' || err?.name === 'AbortError') {
+      const timeoutErr = new Error('AI request timed out, please try again');
+      timeoutErr.status = 504;
+      throw timeoutErr;
+    }
+    const clean = new Error(extractApiError(err));
+    clean.status = err?.status || err?.statusCode || 502;
+    throw clean;
+  }
+
+  return parseJsonResponse(interaction.output_text);
 }
 
 function buildPrompt({ fullName, description, language, files, treeTruncated, readme, readmeTruncated }) {
@@ -235,6 +294,7 @@ function normalizePrAudit(parsed) {
  */
 export async function generateArchitectureGuide(context) {
   const parsed = await runStructuredPrompt({
+    model: process.env.GEMINI_FAST_MODEL || FAST_MODEL,
     systemInstruction: SYSTEM_INSTRUCTION,
     input: buildPrompt(context),
     schema: ARCH_GUIDE_SCHEMA,
@@ -247,6 +307,7 @@ export async function generateArchitectureGuide(context) {
  */
 export async function generatePrAudit(context) {
   const parsed = await runStructuredPrompt({
+    model: process.env.GEMINI_AUDIT_MODEL || AUDIT_MODEL,
     systemInstruction: PR_SYSTEM_INSTRUCTION,
     input: buildPrPrompt(context),
     schema: PR_AUDIT_SCHEMA,

@@ -4,37 +4,57 @@ import axios from 'axios';
 import ReactMarkdown from 'react-markdown';
 import { api } from '../api/client';
 
+function formatSeconds(ms) {
+  return `${(ms / 1000).toFixed(1)}s`;
+}
+
 export default function PrAuditPage() {
   const { owner, name, number } = useParams();
   const prNumber = Number(number);
   const key = `${owner}/${name}#${number}`;
   const [result, setResult] = useState({ key: null, data: null, error: null });
+  const [retryCount, setRetryCount] = useState(0);
+  const [elapsed, setElapsed] = useState(0);
+
+  const loading = result.key !== `${key}:${retryCount}`;
 
   useEffect(() => {
+    if (!loading) return undefined;
+    const started = Date.now();
+    const timer = setInterval(() => {
+      setElapsed(Math.floor((Date.now() - started) / 1000));
+    }, 500);
+    return () => clearInterval(timer);
+  }, [loading]);
+
+  useEffect(() => {
+    const reqKey = `${key}:${retryCount}`;
     const controller = new AbortController();
     api
-      .post(
-        '/api/analyze/pr',
-        { owner, name, prNumber },
-        { signal: controller.signal }
-      )
-      .then((res) => setResult({ key, data: res.data, error: null }))
+      .post('/api/analyze/pr', { owner, name, prNumber }, { signal: controller.signal })
+      .then((res) => setResult({ key: reqKey, data: res.data, error: null }))
       .catch((err) => {
         if (axios.isCancel(err)) return;
         const error = err.response?.data?.error || 'Could not audit pull request';
-        setResult({ key, data: null, error });
+        setResult({ key: reqKey, data: null, error });
       });
     return () => controller.abort();
-  }, [owner, name, prNumber, key]);
+  }, [owner, name, prNumber, key, retryCount]);
 
   const back = <Link to={`/repo/${owner}/${name}`}>← Back to {owner}/{name}</Link>;
 
-  if (result.key !== key) {
+  if (loading) {
     return (
       <main className="container">
         {back}
         <h1 className="title">PR #{number} Audit</h1>
-        <p className="muted">Scanning diff and generating audit...</p>
+        <div className="guide-section ai-loading" aria-live="polite">
+          <div className="skeleton skeleton-title" />
+          <div className="skeleton skeleton-box" />
+          <p className="muted">
+            Scanning full diff for secrets and generating security review... ({elapsed}s)
+          </p>
+        </div>
       </main>
     );
   }
@@ -44,7 +64,19 @@ export default function PrAuditPage() {
       <main className="container">
         {back}
         <h1 className="title">PR #{number} Audit</h1>
-        <p className="error" role="alert">{result.error}</p>
+        <div className="inline-error" role="alert">
+          <p className="error">{result.error}</p>
+          <button
+            type="button"
+            className="btn-ghost"
+            onClick={() => {
+              setElapsed(0);
+              setRetryCount((c) => c + 1);
+            }}
+          >
+            Retry audit
+          </button>
+        </div>
       </main>
     );
   }
@@ -68,6 +100,9 @@ export default function PrAuditPage() {
           Head <code>{audit.headSha?.slice(0, 7)}</code>
         </span>
         {audit.cached && <span className="badge">Cached</span>}
+        {!audit.cached && audit.durationMs != null && (
+          <span className="timing-pill">Audited in {formatSeconds(audit.durationMs)}</span>
+        )}
       </div>
 
       <section className="guide-section">
@@ -111,9 +146,7 @@ export default function PrAuditPage() {
                     {flag.severity}
                   </span>
                   {flag.file && (
-                    <p className="muted">
-                      <code>{flag.file}</code>
-                    </p>
+                    <p className="muted"><code>{flag.file}</code></p>
                   )}
                   {flag.detail && <p>{flag.detail}</p>}
                 </div>

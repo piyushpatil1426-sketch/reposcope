@@ -21,10 +21,11 @@ export default function SearchPage({ embedded = false }) {
             setQuery(e.target.value);
             setPage(1);
           }}
-          placeholder="Try: react language:javascript stars:>1000"
+          placeholder="Try: react, language:js, or paste a GitHub URL"
           autoFocus
         />
         <select
+          aria-label="Sort repositories"
           value={sort}
           onChange={(e) => {
             setSort(e.target.value);
@@ -32,6 +33,7 @@ export default function SearchPage({ embedded = false }) {
           }}
         >
           <option value="stars">Stars</option>
+          <option value="best">Best match</option>
           <option value="forks">Forks</option>
           <option value="updated">Recently updated</option>
         </select>
